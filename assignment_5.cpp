@@ -11,7 +11,7 @@ Notes        : Simulates FCFS, Round Robin, SPN, SRT, HRRN, and Feedback
 C++ Version  : C++17
 =============================================================================
 */
-
+#include <algorithm>
 #include <deque>
 #include <fstream>
 #include <iostream>
@@ -69,10 +69,9 @@ static void addArrivals(const std::vector<Process>& processes,
 }
 
 static bool allDone(const std::vector<Process>& processes) {
-    for (const Process& p : processes) {
-        if (p.remaining > 0) return false;
-    }
-    return true;
+    return std::all_of(processes.begin(), processes.end(), [](const Process& p) {
+        return p.remaining <= 0;
+    });
 }
 
 static std::vector<std::string> simulateFCFS(std::vector<Process> processes) {
@@ -245,6 +244,7 @@ static int selectHighestResponseRatio(const std::vector<Process>& processes,
         long long candidate_wait = current_time - candidate.arrival;
         long long best_wait = current_time - best.arrival;
 
+        // simple math switch to avoid fp precision problems
         long long candidate_left = (candidate_wait + candidate.service) * best.service;
         long long best_left = (best_wait + best.service) * candidate.service;
 
@@ -291,10 +291,9 @@ static std::vector<std::string> simulateHRRN(std::vector<Process> processes) {
 }
 
 static bool feedbackQueuesEmpty(const std::vector<std::deque<int>>& queues) {
-    for (const auto& q : queues) {
-        if (!q.empty()) return false;
-    }
-    return true;
+    return std::all_of(queues.begin(), queues.end(), [](const std::deque<int>& q) {
+        return q.empty();
+    });
 }
 
 static void addFeedbackArrivals(const std::vector<Process>& processes,
